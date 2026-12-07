@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ninth Bell Tram</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #14102e; display: grid; place-items: center; min-height: 100vh; font-family: Georgia, 'Times New Roman', serif; }
+  #stage { position: relative; width: 1280px; height: 800px; overflow: hidden; background: #1d2a5e; box-shadow: 0 24px 80px rgba(0,0,0,.6); }
+  #scene { position: absolute; inset: 0; width: 1280px; height: 800px; }
+  .hud { position: absolute; top: 0; left: 0; right: 0; height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 22px; background: linear-gradient(180deg, rgba(16,12,44,.94), rgba(16,12,44,.78)); color: #ffe9b8; border-bottom: 3px solid #f2b33d; z-index: 5; }
+  .hud .title { font-size: 27px; font-weight: bold; letter-spacing: 2px; color: #fff3d6; white-space: nowrap; }
+  .hud .title span { color: #ff7a59; }
+  .meter { background: rgba(255,233,184,.12); border: 2px solid rgba(255,233,184,.55); border-radius: 10px; padding: 4px 14px; text-align: center; line-height: 1.05; }
+  .meter small { display: block; font-size: 11px; letter-spacing: 2px; color: #9fe8dd; font-family: Arial, sans-serif; font-weight: bold; }
+  .meter b { font-size: 24px; color: #ffffff; }
+  .meter.danger b { color: #ff8a70; }
+  .objective { margin-left: auto; font-size: 17px; font-style: italic; color: #ffe9b8; text-align: right; max-width: 430px; }
+  .hotspot { position: absolute; z-index: 4; transform: translate(-50%, -50%); background: rgba(20,16,54,.88); color: #fff3d6; border: 3px solid #ffd166; border-radius: 999px; padding: 7px 16px 8px 10px; font-family: Arial, sans-serif; font-size: 17px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 9px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  .hotspot:hover, .hotspot:focus-visible { background: #ff7a59; color: #ffffff; outline: 3px solid #ffffff; }
+  .hotspot .key { background: #ffd166; color: #241a4d; border-radius: 50%; width: 27px; height: 27px; display: grid; place-items: center; font-size: 16px; }
+  .hotspot.done { border-color: #57e6c9; background: rgba(10,70,64,.92); }
+  .hotspot.done .key { background: #57e6c9; }
+  .dialogue { position: absolute; left: 302px; right: 330px; bottom: 104px; z-index: 5; display: flex; gap: 16px; align-items: center; background: rgba(16,12,44,.92); border: 3px solid #f2b33d; border-radius: 16px; padding: 14px 20px; color: #ffffff; box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+  .portrait { flex: 0 0 auto; width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 50% 34%, #ffd9b3 0 30%, #8a4b2a 31% 44%, #f2b33d 45% 100%); border: 3px solid #ffe9b8; display: grid; place-items: end center; font-family: Arial, sans-serif; font-size: 10px; font-weight: bold; color: #241a4d; padding-bottom: 5px; }
+  .dialogue .who { font-family: Arial, sans-serif; font-size: 13px; letter-spacing: 3px; color: #9fe8dd; font-weight: bold; }
+  .dialogue .line { font-size: 24px; line-height: 1.15; font-weight: bold; }
+  .inventory { position: absolute; right: 26px; bottom: 22px; z-index: 6; background: rgba(16,12,44,.94); border: 3px solid #f2b33d; border-radius: 16px; padding: 10px 14px 12px; color: #ffe9b8; }
+  .inventory h2 { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 3px; color: #9fe8dd; margin-bottom: 8px; }
+  .slots { display: flex; gap: 12px; }
+  .slot { width: 118px; height: 86px; border: 2px dashed rgba(255,233,184,.65); border-radius: 12px; background: rgba(255,255,255,.07); color: #ffffff; cursor: pointer; font-family: Arial, sans-serif; font-weight: bold; font-size: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .slot:hover, .slot:focus-visible { border-color: #ffffff; background: rgba(255,122,89,.35); outline: none; }
+  .slot.selected { border: 3px solid #57e6c9; background: rgba(87,230,201,.25); }
+  .slot .icon { font-size: 34px; line-height: 1; }
+  .status { position: absolute; left: 302px; bottom: 26px; z-index: 5; color: #ffffff; background: rgba(16,12,44,.85); border-left: 6px solid #57e6c9; border-radius: 8px; padding: 10px 16px; font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; max-width: 620px; }
+  .keys { position: absolute; left: 302px; bottom: 78px; z-index: 5; color: rgba(255,255,255,.92); font-family: Arial, sans-serif; font-size: 13px; font-weight: bold; text-shadow: 0 2px 6px #000; }
+  .winbanner { position: absolute; top: 92px; left: 50%; transform: translateX(-50%) rotate(-2deg); z-index: 7; background: #ffd166; color: #241a4d; border: 4px solid #ffffff; border-radius: 14px; padding: 12px 34px; font-size: 34px; white-space: nowrap; font-weight: bold; letter-spacing: 2px; box-shadow: 0 14px 36px rgba(0,0,0,.5); display: none; }
+  .winbanner.show { display: block; }
+</style>
+</head>
+<body>
+<main id="stage" aria-label="The Ninth Bell Tram, a point and click game">
+  <canvas id="scene" width="1280" height="800"></canvas>
+  <header class="hud">
+    <div class="title">THE <span>NINTH BELL</span> TRAM</div>
+    <div class="meter danger" id="tideMeter"><small>TIDE</small><b id="tideValue">3.2 m</b></div>
+    <div class="meter" id="clockMeter"><small>LAST TRAM</small><b id="clockValue">07:00</b></div>
+    <div class="objective" id="objective">Get the last tram across before the third step drowns.</div>
+  </header>
+  <div class="winbanner" id="winBanner">🔔 NINE BELLS — SHE ROLLS!</div>
+  <button class="hotspot" id="hotSluice" style="left:196px;top:470px"><span class="key">1</span>SLUICE WHEEL</button>
+  <button class="hotspot" id="hotLever" style="left:872px;top:512px"><span class="key">2</span>POINTS LEVER</button>
+  <button class="hotspot" id="hotBell" style="left:1086px;top:300px"><span class="key">3</span>BELL ROPE</button>
+  <section class="dialogue" aria-live="polite">
+    <div class="portrait" id="portrait">SARI</div>
+    <div>
+      <div class="who" id="speaker">SARI · CONDUCTOR</div>
+      <div class="line" id="dialogueLine">Water's at the third step — one bell, then we roll!</div>
+    </div>
+  </section>
+  <div class="keys">Click hotspots · Keys 1–3 · C chart · T token · H hint · R restart</div>
+  <div class="status" id="statusLine">The tide chart knows the safe order. Bram the ferryman is watching.</div>
+  <section class="inventory" aria-label="Inventory, two objects">
+    <h2>INVENTORY · 2</h2>
+    <div class="slots">
+      <button class="slot" id="slotToken"><span class="icon">🪙</span>COPPER TOKEN</button>
+      <button class="slot" id="slotChart"><span class="icon">🗺️</span>TIDE CHART</button>
+    </div>
+  </section>
+</main>
+<script src="src/tide-state.js"></script>
+<script src="src/scene-paint.js"></script>
+<script src="src/tram-paint.js"></script>
+<script src="src/hero-paint.js"></script>
+<script src="src/dialogue.js"></script>
+<script src="src/inventory.js"></script>
+<script src="src/puzzle.js"></script>
+<script src="src/hotspots.js"></script>
+<script src="src/input.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
