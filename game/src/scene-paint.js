@@ -139,6 +139,23 @@
     }
   }
 
+  NB.paintBrushTexture = function paintBrushTexture(ctx) {
+    /* Gouache brush strokes so the scene reads painted, not flat vector. */
+    const tones = ['rgba(255,255,255,.10)', 'rgba(20,16,54,.14)', 'rgba(255,209,102,.10)', 'rgba(87,230,201,.10)'];
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 220; i++) {
+      const x = (i * 173) % 1280;
+      const y = 70 + (i * 97) % 660;
+      const len = 26 + (i * 37) % 70;
+      ctx.strokeStyle = tones[i % tones.length];
+      ctx.lineWidth = 5 + (i % 4) * 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + len / 2, y - 8 + (i % 5) * 4, x + len, y + (i % 3) * 5);
+      ctx.stroke();
+    }
+  };
+
   NB.paintBackdrop = function paintBackdrop(ctx) {
     paintSky(ctx);
     paintBuildings(ctx);

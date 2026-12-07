@@ -18,6 +18,7 @@
 
   NB.renderAll = function renderAll() {
     NB.paintBackdrop(ctx);
+    NB.paintBrushTexture(ctx);
     NB.paintFerry(ctx);
     NB.paintTram(ctx);
     NB.paintLever(ctx);
